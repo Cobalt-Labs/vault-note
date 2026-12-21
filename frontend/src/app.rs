@@ -56,7 +56,6 @@ fn NoteCard(
     let date = note.updated_at.get(..10).unwrap_or("").to_string();
 
     view! {
-        // `group` lets children react to the card's hover state
         <div
             class=move || {
                 if is_selected {
@@ -68,7 +67,6 @@ fn NoteCard(
                 }
             }
         >
-            // Text block — takes all space except trash icon
             <div
                 class="flex flex-col gap-0.5 flex-1 min-w-0"
                 on:click=move |_| on_select.run(select_id.clone())
@@ -78,14 +76,12 @@ fn NoteCard(
                 <span class="text-xs text-gray-500">{date}</span>
             </div>
 
-            // Trash button — hidden until card is hovered
             <button
                 class="opacity-0 group-hover:opacity-100 transition-opacity \
                        flex items-center justify-center shrink-0 mt-0.5 p-1 rounded \
                        text-red-400 hover:text-red-300 hover:bg-red-900/30"
                 title="Delete note"
                 on:click=move |evt| {
-                    // Stop propagation so the card's select handler doesn't fire
                     evt.stop_propagation();
                     on_delete.run(delete_id.clone());
                 }
@@ -100,15 +96,10 @@ fn NoteCard(
 pub fn app() -> impl IntoView {
     let (title, set_title) = create_signal(String::new());
     let (content, set_content) = create_signal(String::new());
-
     let (active_id, set_active_id) = create_signal::<Option<String>>(None);
-
     let (notes, set_notes) = create_signal::<Vec<Note>>(vec![]);
-
     let (saved, set_saved) = create_signal::<Option<bool>>(None);
-
     let (status, set_status) = create_signal::<Option<(bool, String)>>(None);
-
     {
         let set_notes = set_notes;
         spawn_local(async move {
@@ -125,7 +116,7 @@ pub fn app() -> impl IntoView {
     let save_note = Rc::new(move || {
         let current_title = title.get();
         if current_title.trim().is_empty() {
-            set_status.set(Some((false, "⚠ Title cannot be empty.".into())));
+            set_status.set(Some((false, "Title cannot be empty.".into())));
             return;
         }
 
@@ -261,16 +252,11 @@ pub fn app() -> impl IntoView {
 
     view! {
         <div class="flex h-screen bg-gray-900 text-gray-100 font-sans overflow-hidden">
-
-            // ══ SIDEBAR ════════════════════════════════════════════════════
             <aside class="flex flex-col w-64 min-w-56 bg-gray-800 border-r border-gray-700 select-none shrink-0">
-
-                // Brand
                 <div class="flex items-center gap-2 px-4 py-4 border-b border-gray-700">
-                    <span class="text-lg font-bold text-white tracking-tight">"🔐 VaultNote"</span>
+                    <span class="text-lg font-bold text-white tracking-tight">"VaultNote"</span>
                 </div>
 
-                // New note button
                 <div class="px-3 py-3">
                     <button
                         on:click=on_new_note
@@ -283,14 +269,12 @@ pub fn app() -> impl IntoView {
                     </button>
                 </div>
 
-                // Section label
                 <div class="px-4 pb-1 pt-2">
                     <span class="text-xs font-semibold uppercase tracking-widest text-gray-500">
                         "Recents"
                     </span>
                 </div>
 
-                // Scrollable note list
                 <div class="flex-1 overflow-y-auto py-1 space-y-0.5">
                     {move || {
                         let list = notes.get();
@@ -317,22 +301,18 @@ pub fn app() -> impl IntoView {
                     }}
                 </div>
 
-                // Sidebar footer
                 <div class="px-4 py-3 border-t border-gray-700 text-xs text-gray-500">
                     "In-memory cache · SQLite coming soon"
                 </div>
             </aside>
 
-            // ══ EDITOR PANE ════════════════════════════════════════════════
             <main class="flex flex-col flex-1 overflow-hidden">
 
-                // ── Top bar ─────────────────────────────────────────────
                 <header class="flex items-center justify-between px-6 py-3 border-b border-gray-700 bg-gray-800 shrink-0">
                     <span class="text-sm font-semibold text-gray-300">
                         {move || if active_id.get().is_some() { "Edit Note" } else { "New Note" }}
                     </span>
 
-                    // Ephemeral status chip (errors, "Saving…", "✓ Saved")
                     {move || match status.get() {
                         None => view! { <span /> }.into_any(),
                         Some((ok, msg)) => view! {
@@ -349,10 +329,7 @@ pub fn app() -> impl IntoView {
                     }}
                 </header>
 
-                // ── Editor body ──────────────────────────────────────────
                 <div class="flex flex-col flex-1 p-6 gap-4 overflow-y-auto">
-
-                    // Title input
                     <input
                         type="text"
                         placeholder="Note title…"
@@ -368,7 +345,6 @@ pub fn app() -> impl IntoView {
                         }
                     />
 
-                    // Content textarea
                     <textarea
                         placeholder="Write your thoughts here…"
                         class="flex-1 w-full px-4 py-3 text-sm \
@@ -383,14 +359,11 @@ pub fn app() -> impl IntoView {
                         }
                     />
 
-                    // ── Stats + save-state bar ───────────────────────────
                     <div class="flex justify-between items-center px-1 text-xs text-gray-500">
-                        // Left: live counts
                         <span>
                             {move || format!("{} words · {} chars", word_count(), char_count())}
                         </span>
 
-                        // Right: unsaved / saved indicator
                         {move || match saved.get() {
                             None => view! { <span /> }.into_any(),
                             Some(true) => view! {
@@ -403,7 +376,6 @@ pub fn app() -> impl IntoView {
                     </div>
                 </div>
 
-                // ── Action bar / footer ──────────────────────────────────
                 <footer class="flex items-center justify-between px-6 py-3 border-t border-gray-700 bg-gray-800 shrink-0">
                     <span class="text-xs text-gray-500">"Ctrl + S to save"</span>
                     <button
