@@ -1,1 +1,1 @@
-pub mod save_note;
+pub mod note;
