@@ -13,8 +13,6 @@ use crate::{
     store::NoteStore,
 };
 
-// ── helpers ─────────────────────────────────────────────────────────────────
-
 fn sanitise(raw: &str) -> String {
     raw.trim()
         .split_whitespace()
@@ -24,7 +22,7 @@ fn sanitise(raw: &str) -> String {
 
 fn err(status: StatusCode, msg: impl Into<String>) -> (StatusCode, Json<ErrorResponse>) {
     let msg = msg.into();
-    error!(?status, error = %msg, "returning error response");
+    error!(?status, error = %msg, "Returning error response");
     (
         status,
         Json(ErrorResponse {
@@ -34,28 +32,24 @@ fn err(status: StatusCode, msg: impl Into<String>) -> (StatusCode, Json<ErrorRes
     )
 }
 
-// ── POST /api/notes ──────────────────────────────────────────────────────────
-
 pub async fn save_note(
     State(store): State<NoteStore>,
     Json(payload): Json<CreateNoteRequest>,
 ) -> impl IntoResponse {
-    // 1. Validate title
-    let raw_title = match payload.title {
+        let raw_title = match payload.title {
         Some(ref t) => t.as_str(),
         None => {
-            warn!("save_note called without a title field");
-            return err(StatusCode::UNPROCESSABLE_ENTITY, "title is required").into_response();
+            warn!("Save_Note called without a title field");
+            return err(StatusCode::UNPROCESSABLE_ENTITY, "Title is required").into_response();
         }
     };
 
     let title = sanitise(raw_title);
     if title.is_empty() {
-        warn!("save_note called with a blank title");
-        return err(StatusCode::UNPROCESSABLE_ENTITY, "title must not be blank").into_response();
+        warn!("Save_Note called with a blank title");
+        return err(StatusCode::UNPROCESSABLE_ENTITY, "Title must not be blank").into_response();
     }
 
-    // 2. Normalise content
     let content = payload
         .content
         .as_deref()
@@ -63,7 +57,6 @@ pub async fn save_note(
         .trim()
         .to_string();
 
-    // 3. Resolve ID (client-supplied or fresh UUID)
     let id = payload
         .id
         .as_deref()
@@ -72,7 +65,6 @@ pub async fn save_note(
         .map(str::to_string)
         .unwrap_or_else(|| Uuid::new_v4().to_string());
 
-    // 4. Write to store
     let now = Utc::now();
 
     let note = {
@@ -82,7 +74,7 @@ pub async fn save_note(
                 error!("NoteStore write lock is poisoned / contended");
                 return err(
                     StatusCode::SERVICE_UNAVAILABLE,
-                    "note store temporarily unavailable, please retry",
+                    "Note store temporarily unavailable, please retry",
                 )
                 .into_response();
             }
@@ -123,8 +115,6 @@ pub async fn save_note(
         .into_response()
 }
 
-// ── GET /api/notes ───────────────────────────────────────────────────────────
-
 pub async fn list_notes(State(store): State<NoteStore>) -> impl IntoResponse {
     let map = match store.try_read() {
         Ok(guard) => guard,
@@ -145,8 +135,6 @@ pub async fn list_notes(State(store): State<NoteStore>) -> impl IntoResponse {
     (StatusCode::OK, Json(notes)).into_response()
 }
 
-// ── DELETE /api/notes/:id ────────────────────────────────────────────────────
-
 pub async fn delete_note(
     State(store): State<NoteStore>,
     Path(id): Path<String>,
@@ -154,8 +142,8 @@ pub async fn delete_note(
     let id = id.trim().to_string();
 
     if id.is_empty() {
-        warn!("delete_note called with empty id");
-        return err(StatusCode::BAD_REQUEST, "note id must not be empty").into_response();
+        warn!("Delete_Note called with empty id");
+        return err(StatusCode::BAD_REQUEST, "Note id must not be empty").into_response();
     }
 
     let mut map = match store.try_write() {
@@ -164,17 +152,17 @@ pub async fn delete_note(
             error!("NoteStore write lock is poisoned / contended on delete");
             return err(
                 StatusCode::SERVICE_UNAVAILABLE,
-                "note store temporarily unavailable, please retry",
+                "Note store temporarily unavailable, please retry",
             )
             .into_response();
         }
     };
 
     if map.remove(&id).is_some() {
-        info!(note_id = %id, "note deleted");
-        (StatusCode::OK, Json(serde_json::json!({ "success": true, "id": id }))).into_response()
+        info!(note_id = %id, "Note deleted");
+        (StatusCode::OK, Json(serde_json::json!({ "Success": true, "id": id }))).into_response()
     } else {
-        warn!(note_id = %id, "delete_note: id not found");
-        err(StatusCode::NOT_FOUND, format!("no note with id \"{id}\"")).into_response()
+        warn!(note_id = %id, "Delete_Note: Id not found");
+        err(StatusCode::NOT_FOUND, format!("No note with id \"{id}\"")).into_response()
     }
 }
