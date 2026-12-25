@@ -15,9 +15,13 @@ async fn main() {
         .init();
 
     let app = routes::router().await;
-    let addr = "127.0.0.1:3000";
+    let port: u16 = std::env::var("PORT")
+        .ok()
+        .and_then(|p| p.parse().ok())
+        .unwrap_or(3000);
+    let addr = format!("0.0.0.0:{port}");
 
-    let listener = tokio::net::TcpListener::bind(addr)
+    let listener = tokio::net::TcpListener::bind(&addr)
         .await
         .unwrap_or_else(|e| panic!("Failed to bind to {addr}: {e}"));
 
