@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: vault-note-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: PORT
+        value: "3000"
