@@ -7,7 +7,7 @@ use wasm_bindgen_futures::spawn_local;
 
 use crate::models::{CreateNoteRequest, Note, SaveNoteResponse};
 
-const API: &str = "http://127.0.0.1:3000/api/notes";
+const API: &str = "/api/notes";
 
 #[component]
 fn TrashIcon() -> impl IntoView {
