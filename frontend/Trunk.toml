@@ -13,3 +13,6 @@ command_arguments = ["-c", "npm run build:css"]
 [hooks.windows]
 command = "cmd"
 command_arguments = ["/c", "npm run build:css"]
+
+[[proxy]]
+backend = "http://127.0.0.1:3000/api/"
