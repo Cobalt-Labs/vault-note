@@ -47,10 +47,14 @@ fn NoteCard(
         note.title.clone()
     };
 
-    let preview = if note.content.len() > 50 {
-        format!("{}…", &note.content[..50])
-    } else {
-        note.content.clone()
+    let preview = {
+        let mut chars = note.content.chars();
+        let truncated: String = chars.by_ref().take(50).collect();
+        if chars.next().is_some() {
+            format!("{truncated}…")
+        } else {
+            truncated
+        }
     };
 
     let date = note.updated_at.get(..10).unwrap_or("").to_string();
