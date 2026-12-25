@@ -23,13 +23,24 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Environment Variables & Secrets (Firebase, API keys)
+# Environment Variables & Secrets (Firebase, API keys, certs)
 .env
 .env.*
 !.env.example
 *.local
 *serviceAccountKey*.json
 *firebase-adminsdk*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local Databases (future SQLite / cache files)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
 
 # IDEs & Editors
 .vscode/
